@@ -91,7 +91,7 @@ export default function LoyaltyPage() {
       <PageHeader 
         title="Loyalty Points" 
         description="Track your loyalty points balance and redemption history"
-        actions={
+        action={
           <button 
             onClick={() => loadData(state.page, state.filter)} 
             className="btn-secondary flex items-center gap-2"
