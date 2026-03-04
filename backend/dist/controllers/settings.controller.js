@@ -15,7 +15,7 @@ const Settings_1 = __importDefault(require("../models/Settings"));
 const utils_1 = require("../utils");
 // Default settings for new organizations
 const DEFAULT_SETTINGS = {
-    currency: 'USD',
+    currency: 'INR',
     baseCommissionPercentage: 10,
     consultantLevelMultipliers: {
         bronze: 1.0,

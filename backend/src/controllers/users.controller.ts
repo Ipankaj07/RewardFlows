@@ -4,8 +4,11 @@
  */
 
 import { Response } from 'express';
+import mongoose from 'mongoose';
 import { connectDB } from '../config/database';
 import { getTenantFilter } from '../middleware';
+import CommissionTransaction from '../models/CommissionTransaction';
+import LoyaltyTransaction from '../models/LoyaltyTransaction';
 import User from '../models/User';
 import { AuthenticatedRequest } from '../types';
 import { errorResponse, successResponse } from '../utils';
@@ -58,8 +61,6 @@ export async function createUser(req: AuthenticatedRequest, res: Response) {
     consultantLevel: body.consultantLevel,
     referredBy: body.referredBy,
     isActive: true,
-    commissionBalance: 0,
-    loyaltyPoints: 0,
   });
 
   // Remove password from response
@@ -105,6 +106,49 @@ export async function listUsers(req: AuthenticatedRequest, res: Response) {
     .lean();
 
   const total = await User.countDocuments(query);
+
+  // Aggregate commission balances and loyalty points per user
+  if (users.length > 0) {
+    const orgObjectId = new mongoose.Types.ObjectId(tenantFilter.orgId as string);
+    const userIds = users.map((u: any) => u._id);
+
+    const [commissions, loyalties] = await Promise.all([
+      CommissionTransaction.aggregate([
+        { $match: { orgId: orgObjectId, consultantId: { $in: userIds } } },
+        { $group: { _id: '$consultantId', balance: { $sum: '$amount' } } },
+      ]),
+      LoyaltyTransaction.aggregate([
+        { $match: { orgId: orgObjectId, customerId: { $in: userIds } } },
+        { $group: { _id: '$customerId', points: { $sum: '$points' } } },
+      ]),
+    ]);
+
+    const commissionMap: Record<string, number> = {};
+    for (const c of commissions) {
+      commissionMap[c._id.toString()] = Math.max(0, c.balance);
+    }
+
+    const loyaltyMap: Record<string, number> = {};
+    for (const l of loyalties) {
+      loyaltyMap[l._id.toString()] = Math.max(0, l.points);
+    }
+
+    const enrichedUsers = users.map((u: any) => ({
+      ...u,
+      commissionBalance: commissionMap[u._id.toString()] ?? 0,
+      loyaltyPoints: loyaltyMap[u._id.toString()] ?? 0,
+    }));
+
+    return successResponse(res, {
+      users: enrichedUsers,
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        total,
+        pages: Math.ceil(total / Number(limit)),
+      },
+    });
+  }
 
   return successResponse(res, {
     users,

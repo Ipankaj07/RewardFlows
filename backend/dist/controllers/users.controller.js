@@ -12,8 +12,11 @@ exports.listUsers = listUsers;
 exports.getUserById = getUserById;
 exports.updateUser = updateUser;
 exports.deleteUser = deleteUser;
+const mongoose_1 = __importDefault(require("mongoose"));
 const database_1 = require("../config/database");
 const middleware_1 = require("../middleware");
+const CommissionTransaction_1 = __importDefault(require("../models/CommissionTransaction"));
+const LoyaltyTransaction_1 = __importDefault(require("../models/LoyaltyTransaction"));
 const User_1 = __importDefault(require("../models/User"));
 const utils_1 = require("../utils");
 const auth_1 = require("../utils/auth");
@@ -56,8 +59,6 @@ async function createUser(req, res) {
         consultantLevel: body.consultantLevel,
         referredBy: body.referredBy,
         isActive: true,
-        commissionBalance: 0,
-        loyaltyPoints: 0,
     });
     // Remove password from response
     const userResponse = user.toObject();
@@ -94,6 +95,43 @@ async function listUsers(req, res) {
         .limit(Number(limit))
         .lean();
     const total = await User_1.default.countDocuments(query);
+    // Aggregate commission balances and loyalty points per user
+    if (users.length > 0) {
+        const orgObjectId = new mongoose_1.default.Types.ObjectId(tenantFilter.orgId);
+        const userIds = users.map((u) => u._id);
+        const [commissions, loyalties] = await Promise.all([
+            CommissionTransaction_1.default.aggregate([
+                { $match: { orgId: orgObjectId, consultantId: { $in: userIds } } },
+                { $group: { _id: '$consultantId', balance: { $sum: '$amount' } } },
+            ]),
+            LoyaltyTransaction_1.default.aggregate([
+                { $match: { orgId: orgObjectId, customerId: { $in: userIds } } },
+                { $group: { _id: '$customerId', points: { $sum: '$points' } } },
+            ]),
+        ]);
+        const commissionMap = {};
+        for (const c of commissions) {
+            commissionMap[c._id.toString()] = Math.max(0, c.balance);
+        }
+        const loyaltyMap = {};
+        for (const l of loyalties) {
+            loyaltyMap[l._id.toString()] = Math.max(0, l.points);
+        }
+        const enrichedUsers = users.map((u) => ({
+            ...u,
+            commissionBalance: commissionMap[u._id.toString()] ?? 0,
+            loyaltyPoints: loyaltyMap[u._id.toString()] ?? 0,
+        }));
+        return (0, utils_1.successResponse)(res, {
+            users: enrichedUsers,
+            pagination: {
+                page: Number(page),
+                limit: Number(limit),
+                total,
+                pages: Math.ceil(total / Number(limit)),
+            },
+        });
+    }
     return (0, utils_1.successResponse)(res, {
         users,
         pagination: {

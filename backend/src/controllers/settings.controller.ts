@@ -12,7 +12,7 @@ import { successResponse } from '../utils';
 
 // Default settings for new organizations
 const DEFAULT_SETTINGS = {
-  currency: 'USD',
+  currency: 'INR',
   baseCommissionPercentage: 10,
   consultantLevelMultipliers: {
     bronze: 1.0,

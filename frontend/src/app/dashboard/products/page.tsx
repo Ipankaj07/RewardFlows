@@ -1,6 +1,6 @@
 "use client";
 
-import CurrencyIcon from "@/components/CurrencyIcon";
+import CurrencyIcon, { getCurrencySymbol } from "@/components/CurrencyIcon";
 import EmptyState from "@/components/EmptyState";
 import Modal from "@/components/Modal";
 import PageHeader from "@/components/PageHeader";
@@ -437,7 +437,7 @@ function CreateProductModal({ open, onClose, onCreated }: CreateProductModalProp
                 Price <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">{getCurrencySymbol()}</span>
                 <input
                   className="w-full pl-7 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                   type="number"

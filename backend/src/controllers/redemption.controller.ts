@@ -1,12 +1,20 @@
 /**
  * Redemption Controller
  * Handles redemption catalog and redemption endpoints
+ *
+ * Role-based logic:
+ * - ADMIN: Can redeem on behalf of any user (via targetUserId in body)
+ * - ADMIN (no userId in history): See all platform redemptions
+ * - ADMIN (with userId in history): That user's redemptions
+ * - CONSULTANT/CUSTOMER: Own redemptions only; can redeem for themselves
  */
 
 import { Response } from 'express';
+import mongoose from 'mongoose';
 import { connectDB } from '../config/database';
 import { getTenantFilter } from '../middleware';
 import RedemptionCatalog from '../models/RedemptionCatalog';
+import RedemptionTransaction from '../models/RedemptionTransaction';
 import {
     redeemCatalogItem,
     redeemPointsForCash,
@@ -16,7 +24,7 @@ import { errorResponse, successResponse } from '../utils';
 
 /**
  * GET /api/redemption/catalog
- * Get redemption catalog
+ * Get redemption catalog (all active items)
  */
 export async function getCatalog(req: AuthenticatedRequest, res: Response) {
   await connectDB();
@@ -36,13 +44,26 @@ export async function getCatalog(req: AuthenticatedRequest, res: Response) {
 /**
  * POST /api/redemption/redeem
  * Redeem loyalty points
+ *
+ * Body:
+ * - type: 'catalog' | 'cash'
+ * - catalogItemId: string (for catalog redemption)
+ * - shippingAddress: object (optional, for catalog)
+ * - points: number (for cash redemption)
+ * - targetUserId: string (ADMIN only — redeem on behalf of this user)
  */
 export async function redeem(req: AuthenticatedRequest, res: Response) {
   await connectDB();
 
   const tenantFilter = getTenantFilter(req);
-  const userId = req.user!.userId;
-  const { type, catalogItemId, shippingAddress, points } = req.body;
+  const userRole = req.user!.role;
+  const { type, catalogItemId, shippingAddress, points, targetUserId } = req.body;
+
+  // Determine who the redemption is for
+  let redeemForUserId = req.user!.userId;
+  if (userRole === 'ADMIN' && targetUserId) {
+    redeemForUserId = targetUserId;
+  }
 
   try {
     if (type === 'catalog') {
@@ -52,7 +73,7 @@ export async function redeem(req: AuthenticatedRequest, res: Response) {
 
       const redemption = await redeemCatalogItem(
         tenantFilter.orgId,
-        userId,
+        redeemForUserId,
         catalogItemId,
         shippingAddress
       );
@@ -70,7 +91,7 @@ export async function redeem(req: AuthenticatedRequest, res: Response) {
 
       const redemption = await redeemPointsForCash(
         tenantFilter.orgId,
-        userId,
+        redeemForUserId,
         points
       );
 
@@ -91,35 +112,47 @@ export async function redeem(req: AuthenticatedRequest, res: Response) {
 /**
  * GET /api/redemption/history
  * Get redemption history
+ *
+ * - ADMIN (no userId): All platform redemptions with user info populated
+ * - ADMIN (with userId): That user's redemptions
+ * - CONSULTANT/CUSTOMER: Own redemptions only
  */
 export async function getHistory(req: AuthenticatedRequest, res: Response) {
   await connectDB();
 
   const tenantFilter = getTenantFilter(req);
   const { userId, status, page = 1, limit = 50 } = req.query as any;
-
-  const targetUserId = userId || req.user!.userId;
+  const userRole = req.user!.role;
 
   const query: any = {
     orgId: tenantFilter.orgId,
-    customerId: targetUserId,
   };
+
+  if (userRole === 'ADMIN') {
+    // Admin can optionally filter by a specific user
+    if (userId) {
+      query.customerId = new mongoose.Types.ObjectId(userId);
+    }
+    // No userId → admin sees all redemptions (no customerId filter)
+  } else {
+    // Non-admin users see only their own redemptions
+    query.customerId = new mongoose.Types.ObjectId(req.user!.userId);
+  }
 
   if (status) query.status = status;
 
   const skip = (Number(page) - 1) * Number(limit);
-  
-  // Import model here to avoid circular dependency
-  const RedemptionTransaction = (await import('../models/RedemptionTransaction')).default;
-  
-  const redemptions = await RedemptionTransaction.find(query)
-    .populate('catalogItemId', 'name description pointsRequired')
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(Number(limit))
-    .lean();
 
-  const total = await RedemptionTransaction.countDocuments(query);
+  const [redemptions, total] = await Promise.all([
+    RedemptionTransaction.find(query)
+      .populate('catalogItemId', 'name description pointsRequired')
+      .populate('customerId', 'firstName lastName email')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(Number(limit))
+      .lean(),
+    RedemptionTransaction.countDocuments(query),
+  ]);
 
   return successResponse(res, {
     redemptions,

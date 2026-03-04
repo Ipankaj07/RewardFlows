@@ -3,9 +3,33 @@
  * Points redemption API calls
  */
 
-import type { RedeemPayload } from '@/types';
 import { http } from './client';
-import type { RedemptionCatalogResponse, RedemptionResponse } from './types';
+import type {
+    PaginationParams,
+    RedemptionCatalogResponse,
+    RedemptionHistoryResponse,
+    RedemptionResponse,
+} from './types';
+
+export interface RedeemPayload {
+  type: 'catalog' | 'cash';
+  catalogItemId?: string;
+  shippingAddress?: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+  points?: number;
+  /** ADMIN only: redeem on behalf of this user */
+  targetUserId?: string;
+}
+
+export interface RedemptionHistoryParams extends PaginationParams {
+  userId?: string;
+  status?: string;
+}
 
 export const redemptionApi = {
   /**
@@ -15,14 +39,16 @@ export const redemptionApi = {
     http.get<RedemptionCatalogResponse>('/redemption/catalog'),
 
   /**
-   * Redeem points for catalog item or cash
+   * Redeem points for catalog item or cash.
+   * Admins can supply targetUserId to redeem on behalf of another user.
    */
   redeem: (payload: RedeemPayload) =>
     http.post<RedemptionResponse>('/redemption/redeem', payload),
 
   /**
-   * Get redemption history
+   * Get redemption history (paginated).
+   * Admins get all redemptions; others get their own.
    */
-  history: () =>
-    http.get<{ redemptions: unknown[] }>('/redemption/history'),
+  history: (params?: RedemptionHistoryParams) =>
+    http.get<RedemptionHistoryResponse>('/redemption/history', params),
 };

@@ -97,7 +97,7 @@ const SettingsSchema = new mongoose_1.Schema({
     currency: {
         type: String,
         enum: ['USD', 'INR', 'GBP', 'EUR'],
-        default: 'USD',
+        default: 'INR',
     },
     baseCommissionPercentage: {
         type: Number,

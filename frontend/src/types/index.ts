@@ -129,7 +129,8 @@ export interface Purchase {
 export interface CommissionTransaction {
   _id: string;
   orgId: string;
-  userId: string | User;
+  /** Populated consultant user object when fetched with populate() */
+  consultantId?: string | User;
   purchaseId?: string;
   type: CommissionType;
   amount: number;
@@ -141,7 +142,8 @@ export interface CommissionTransaction {
 export interface LoyaltyTransaction {
   _id: string;
   orgId: string;
-  userId: string | User;
+  /** Populated customer user object when fetched with populate() */
+  customerId?: string | User;
   purchaseId?: string;
   type: LoyaltyType;
   points: number;
@@ -156,7 +158,8 @@ export interface RedemptionCatalogItem {
   name: string;
   description?: string;
   type: CatalogItemType;
-  pointsCost: number;
+  /** Backend field name is pointsRequired */
+  pointsRequired: number;
   cashValue?: number;
   imageUrl?: string;
   stock?: number;

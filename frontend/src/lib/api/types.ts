@@ -76,7 +76,9 @@ export interface PurchaseResponse {
 // ─── Commission Responses ────────────────────────────────────────────────────
 
 export interface CommissionBalanceResponse {
-  user: {
+  /** True when this is an admin platform-wide aggregate (no user object returned) */
+  platform?: boolean;
+  user?: {
     _id: string;
     firstName: string;
     lastName: string;
@@ -87,7 +89,7 @@ export interface CommissionBalanceResponse {
     pending: number;
     total: number;
   };
-  totalPaidOut?: number;
+  totalPaidOut: number;
   transactions?: CommissionTransaction[];
 }
 
@@ -99,7 +101,9 @@ export interface CommissionHistoryResponse {
 // ─── Loyalty Responses ───────────────────────────────────────────────────────
 
 export interface LoyaltyBalanceResponse {
-  user: {
+  /** True when this is an admin platform-wide aggregate (no user object returned) */
+  platform?: boolean;
+  user?: {
     _id: string;
     firstName: string;
     lastName: string;
@@ -131,6 +135,24 @@ export interface RedemptionResponse {
     cashValue?: number;
     status: string;
   };
+}
+
+export interface RedemptionHistoryItem {
+  _id: string;
+  orgId: string;
+  customerId: string | { _id: string; firstName: string; lastName: string; email?: string };
+  catalogItemId?: string | RedemptionCatalogItem;
+  catalogItemName: string;
+  pointsDeducted: number;
+  cashValue?: number;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RedemptionHistoryResponse {
+  redemptions: RedemptionHistoryItem[];
+  pagination: PaginationMeta;
 }
 
 // ─── Settings Responses ──────────────────────────────────────────────────────
