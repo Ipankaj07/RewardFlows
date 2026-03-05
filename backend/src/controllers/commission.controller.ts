@@ -13,10 +13,11 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/database';
 import { getTenantFilter } from '../middleware';
 import CommissionTransaction from '../models/CommissionTransaction';
+import PayoutRequest from '../models/PayoutRequest';
 import User from '../models/User';
 import { getCommissionBalance } from '../services/purchase.service';
 import { AuthenticatedRequest } from '../types';
-import { errorResponse, successResponse } from '../utils';
+import { errorResponse, roundToTwo, successResponse } from '../utils';
 
 /**
  * GET /api/commission/balance
@@ -179,4 +180,137 @@ export async function getHistory(req: AuthenticatedRequest, res: Response) {
       pages: Math.ceil(total / Number(limit)),
     },
   });
+}
+
+/**
+ * POST /api/commission/withdraw
+ * Create a payout / withdraw request
+ *
+ * - CONSULTANT: Withdraw from own balance
+ * - ADMIN: Withdraw on behalf of a specific consultant (consultantId required)
+ */
+export async function withdraw(req: AuthenticatedRequest, res: Response) {
+  await connectDB();
+
+  const tenantFilter = getTenantFilter(req);
+  const userRole = req.user!.role;
+  const { amount, method, notes, consultantId: bodyConsultantId } = req.body as {
+    amount: number;
+    method: string;
+    notes?: string;
+    consultantId?: string;
+  };
+
+  // Determine which consultant's balance to deduct
+  let targetConsultantId: string;
+  if (userRole === 'ADMIN') {
+    if (!bodyConsultantId) {
+      return errorResponse(res, 'consultantId is required for admin withdrawals', 400);
+    }
+    targetConsultantId = bodyConsultantId;
+  } else {
+    targetConsultantId = req.user!.userId;
+  }
+
+  // Validate amount
+  if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+    return errorResponse(res, 'Amount must be a positive number', 400);
+  }
+
+  const withdrawAmount = roundToTwo(Number(amount));
+
+  // Validate method
+  const validMethods = ['CASH', 'UPI', 'BANK_TRANSFER', 'OTHER'];
+  if (!method || !validMethods.includes(method)) {
+    return errorResponse(res, `Method must be one of: ${validMethods.join(', ')}`, 400);
+  }
+
+  // Verify consultant exists in org
+  const consultant = await User.findOne({
+    _id: targetConsultantId,
+    ...tenantFilter,
+    role: 'CONSULTANT',
+  }).lean();
+
+  if (!consultant) {
+    return errorResponse(res, 'Consultant not found', 404);
+  }
+
+  // Check available balance
+  const availableBalance = await getCommissionBalance(
+    tenantFilter.orgId.toString(),
+    targetConsultantId
+  );
+
+  if (withdrawAmount > availableBalance) {
+    return errorResponse(
+      res,
+      `Insufficient balance. Available: ₹${availableBalance.toFixed(2)}`,
+      400
+    );
+  }
+
+  const orgId = tenantFilter.orgId.toString();
+  const balanceAfter = roundToTwo(availableBalance - withdrawAmount);
+
+  // Create payout request + commission transaction atomically
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    // Record payout request
+    const [payoutRequest] = await PayoutRequest.create(
+      [
+        {
+          orgId,
+          consultantId: targetConsultantId,
+          amount: withdrawAmount,
+          method,
+          status: 'COMPLETED',
+          requestedDate: new Date(),
+          notes: notes || `Withdrawal via ${method}`,
+        },
+      ],
+      { session }
+    );
+
+    // Record commission transaction (negative amount = deduction)
+    await CommissionTransaction.create(
+      [
+        {
+          orgId,
+          consultantId: targetConsultantId,
+          type: 'PAID_OUT',
+          amount: -withdrawAmount,
+          description: notes || `Withdrawal via ${method}`,
+          balanceAfter,
+        },
+      ],
+      { session }
+    );
+
+    // Update consultant's commission balance
+    await User.updateOne(
+      { _id: targetConsultantId },
+      { $inc: { commissionBalance: -withdrawAmount } },
+      { session }
+    );
+
+    await session.commitTransaction();
+
+    return successResponse(res, {
+      payoutRequest: {
+        _id: payoutRequest._id,
+        amount: withdrawAmount,
+        method,
+        status: 'COMPLETED',
+        balanceAfter,
+      },
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
 }

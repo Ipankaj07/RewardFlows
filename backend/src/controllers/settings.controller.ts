@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = {
   pointsPer100: 10,
   cashConversionRate: 0.01,
   minimumPayoutAmount: 50,
-  payoutMethods: ['BANK_TRANSFER', 'PAYPAL'],
+  payoutMethods: ['CASH', 'UPI', 'BANK_TRANSFER', 'OTHER'],
   organizationName: '',
   organizationAddress: '',
   organizationCity: '',

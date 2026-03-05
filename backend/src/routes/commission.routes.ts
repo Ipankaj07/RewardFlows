@@ -14,5 +14,6 @@ router.use(authenticate);
 
 router.get('/balance', asyncHandler(commissionController.getBalance));
 router.get('/history', asyncHandler(commissionController.getHistory));
+router.post('/withdraw', asyncHandler(commissionController.withdraw));
 
 export default router;

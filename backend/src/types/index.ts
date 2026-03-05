@@ -66,7 +66,7 @@ export type CommissionStatus = 'PENDING' | 'APPROVED' | 'PAID' | 'CANCELLED';
 
 export type PayoutStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
-export type PayoutMethod = 'BANK_TRANSFER' | 'PAYPAL' | 'CHECK' | 'CRYPTO';
+export type PayoutMethod = 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'OTHER';
 
 // ─── Redemption Types ────────────────────────────────────────────────────────
 

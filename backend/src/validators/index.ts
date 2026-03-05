@@ -138,7 +138,7 @@ export const updateSettingsSchema = z.object({
   pointsPer100: z.coerce.number().int().min(0).optional(),
   cashConversionRate: z.coerce.number().positive().optional(),
   minimumPayoutAmount: z.coerce.number().positive().optional(),
-  payoutMethods: z.array(z.enum(['BANK_TRANSFER', 'PAYPAL', 'CHECK', 'CRYPTO'])).optional(),
+  payoutMethods: z.array(z.enum(['CASH', 'UPI', 'BANK_TRANSFER', 'OTHER'])).optional(),
 });
 
 // ─── Type Exports ────────────────────────────────────────────────────────────

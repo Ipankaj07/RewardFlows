@@ -6,15 +6,19 @@ import PageHeader from "@/components/PageHeader";
 import Spinner from "@/components/Spinner";
 import StatCard from "@/components/StatCard";
 import { useAuth } from "@/context/AuthContext";
-import { commissionApi, type CommissionBalanceResponse, type CommissionHistoryResponse } from "@/lib/api";
+import { commissionApi, usersApi, type CommissionBalanceResponse, type CommissionHistoryResponse } from "@/lib/api";
+import type { CommissionWithdrawPayload } from "@/lib/api/commission";
+import { PAYOUT_METHOD_LABELS } from "@/lib/constants";
 import { formatCurrency, toNumber } from "@/lib/utils";
-import type { CommissionTransaction } from "@/types";
+import type { CommissionTransaction, User } from "@/types";
 import { UserRole } from "@/types";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
+
+type FilterType = "ALL" | "EARNED" | "PAID_OUT";
 
 interface CommissionState {
   available: number;
@@ -24,6 +28,13 @@ interface CommissionState {
   page: number;
   totalPages: number;
   loading: boolean;
+}
+
+interface WithdrawForm {
+  amount: string;
+  method: string;
+  notes: string;
+  consultantId: string;
 }
 
 const DEFAULT_STATE: CommissionState = {
@@ -36,6 +47,19 @@ const DEFAULT_STATE: CommissionState = {
   loading: true,
 };
 
+const DEFAULT_FORM: WithdrawForm = {
+  amount: "",
+  method: "CASH",
+  notes: "",
+  consultantId: "",
+};
+
+const FILTER_TABS: { label: string; value: FilterType }[] = [
+  { label: "All", value: "ALL" },
+  { label: "Earned", value: "EARNED" },
+  { label: "Withdraw", value: "PAID_OUT" },
+];
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function CommissionPage() {
@@ -43,13 +67,28 @@ export default function CommissionPage() {
   const isAdmin = user?.role === UserRole.ADMIN;
 
   const [state, setState] = useState<CommissionState>(DEFAULT_STATE);
+  const [activeFilter, setActiveFilter] = useState<FilterType>("ALL");
 
-  const loadData = useCallback(async (page = 1) => {
+  const [showModal, setShowModal] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [form, setForm] = useState<WithdrawForm>(DEFAULT_FORM);
+
+  const [consultants, setConsultants] = useState<User[]>([]);
+
+  // ── Data Loading ─────────────────────────────────────────────────────────
+
+  const loadData = useCallback(async (page = 1, filter: FilterType = "ALL") => {
     setState((prev) => ({ ...prev, loading: true }));
     try {
+      const historyParams = {
+        page,
+        limit: 50,
+        ...(filter !== "ALL" ? { type: filter } : {}),
+      };
+
       const [balanceData, historyData] = await Promise.all([
         commissionApi.balance() as Promise<CommissionBalanceResponse>,
-        commissionApi.history({ page, limit: 50 }) as Promise<CommissionHistoryResponse>,
+        commissionApi.history(historyParams) as Promise<CommissionHistoryResponse>,
       ]);
 
       setState({
@@ -69,12 +108,64 @@ export default function CommissionPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    loadData(1, "ALL");
   }, [loadData]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    usersApi
+      .list({ role: "CONSULTANT", limit: 200 })
+      .then((data) => setConsultants(data.users ?? []))
+      .catch(() => {/* silently ignore */});
+  }, [isAdmin]);
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
+
+  const handleFilterChange = (filter: FilterType) => {
+    setActiveFilter(filter);
+    loadData(1, filter);
+  };
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= state.totalPages) {
-      loadData(newPage);
+      loadData(newPage, activeFilter);
+    }
+  };
+
+  const handleOpenModal = () => {
+    setForm(DEFAULT_FORM);
+    setShowModal(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amount = parseFloat(form.amount);
+    if (!amount || amount <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    if (isAdmin && !form.consultantId) {
+      toast.error("Select a consultant");
+      return;
+    }
+
+    setWithdrawing(true);
+    try {
+      const payload: CommissionWithdrawPayload = {
+        amount,
+        method: form.method,
+        ...(form.notes ? { notes: form.notes } : {}),
+        ...(isAdmin ? { consultantId: form.consultantId } : {}),
+      };
+      await commissionApi.withdraw(payload);
+      toast.success("Withdrawal processed successfully");
+      setShowModal(false);
+      loadData(1, activeFilter);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Withdrawal failed";
+      toast.error(message);
+    } finally {
+      setWithdrawing(false);
     }
   };
 
@@ -118,13 +209,38 @@ export default function CommissionPage() {
 
       {/* Transaction History */}
       <div className="card">
-        <div className="px-5 py-4 border-b border-gray-200">
+        {/* Header row */}
+        <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
           <h2 className="font-semibold text-gray-900">
             {isAdmin ? "All Commission Transactions" : "Transaction History"}
           </h2>
+          <button onClick={handleOpenModal} className="btn-primary text-sm px-4 py-2">
+            {isAdmin ? "Withdraw on Behalf" : "Withdraw"}
+          </button>
         </div>
 
-        {state.transactions.length === 0 ? (
+        {/* Filter tabs */}
+        <div className="px-5 py-3 border-b border-gray-100 flex gap-1">
+          {FILTER_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              onClick={() => handleFilterChange(tab.value)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                activeFilter === tab.value
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {state.loading ? (
+          <div className="py-12 flex justify-center">
+            <Spinner />
+          </div>
+        ) : state.transactions.length === 0 ? (
           <EmptyState message="No commission transactions yet" />
         ) : (
           <>
@@ -171,7 +287,7 @@ export default function CommissionPage() {
                                 : "badge-yellow"
                             }
                           >
-                            {t.type}
+                            {t.type === "PAID_OUT" ? "WITHDRAW" : t.type}
                           </span>
                         </td>
                         <td
@@ -218,6 +334,120 @@ export default function CommissionPage() {
           </>
         )}
       </div>
+
+      {/* Withdraw Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                {isAdmin ? "Withdraw on Behalf of Consultant" : "Withdraw Commission"}
+              </h3>
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
+              {isAdmin ? (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Consultant <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={form.consultantId}
+                    onChange={(e) => setForm((prev) => ({ ...prev, consultantId: e.target.value }))}
+                    required
+                    className="input w-full"
+                  >
+                    <option value="">Select consultant</option>
+                    {consultants.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.firstName} {c.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  Available balance:{" "}
+                  <span className="font-semibold text-gray-800">
+                    {formatCurrency(state.available)}
+                  </span>
+                </p>
+              )}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Amount (₹) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={form.amount}
+                  onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
+                  required
+                  placeholder="0.00"
+                  className="input w-full"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Payment Method <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={form.method}
+                  onChange={(e) => setForm((prev) => ({ ...prev, method: e.target.value }))}
+                  required
+                  className="input w-full"
+                >
+                  {Object.entries(PAYOUT_METHOD_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Notes (optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.notes}
+                  onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
+                  placeholder="e.g. Monthly payout"
+                  className="input w-full"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="btn-secondary flex-1"
+                  disabled={withdrawing}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary flex-1"
+                  disabled={withdrawing}
+                >
+                  {withdrawing ? "Processing..." : "Withdraw"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

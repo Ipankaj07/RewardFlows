@@ -9,10 +9,10 @@ export enum PayoutStatus {
 }
 
 export enum PayoutMethod {
-  BANK_TRANSFER = 'BANK_TRANSFER',
-  CHECK = 'CHECK',
-  PAYPAL = 'PAYPAL',
   CASH = 'CASH',
+  UPI = 'UPI',
+  BANK_TRANSFER = 'BANK_TRANSFER',
+  OTHER = 'OTHER',
 }
 
 export interface IPayoutRequest extends Document {

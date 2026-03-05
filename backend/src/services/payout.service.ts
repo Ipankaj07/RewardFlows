@@ -79,14 +79,6 @@ export async function createPayoutRequest(
     throw new AppError('Bank details required for bank transfer', 400);
   }
 
-  if (data.method === PayoutMethod.PAYPAL && !data.paypalEmail) {
-    throw new AppError('PayPal email required for PayPal payout', 400);
-  }
-
-  if (data.method === PayoutMethod.CHECK && !data.checkAddress) {
-    throw new AppError('Check address required for check payout', 400);
-  }
-
   // Create payout request
   const payoutRequest = new PayoutRequest({
     orgId: data.orgId,

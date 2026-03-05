@@ -68,10 +68,10 @@ export const LOYALTY_TYPE_LABELS: Record<string, string> = {
 // ─── Payout Methods ──────────────────────────────────────────────────────────
 
 export const PAYOUT_METHOD_LABELS: Record<string, string> = {
-  BANK_TRANSFER: 'Bank Transfer',
-  CHECK: 'Check',
-  PAYPAL: 'PayPal',
   CASH: 'Cash',
+  UPI: 'UPI',
+  BANK_TRANSFER: 'Bank Transfer',
+  OTHER: 'Other',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<string, string> = {
