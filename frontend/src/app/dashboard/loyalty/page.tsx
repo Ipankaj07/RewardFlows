@@ -2,6 +2,7 @@
 
 import EmptyState from "@/components/EmptyState";
 import PageHeader from "@/components/PageHeader";
+import { Skeleton, SkeletonCard } from "@/components/Skeleton";
 import Spinner from "@/components/Spinner";
 import StatCard from "@/components/StatCard";
 import { useAuth } from "@/context/AuthContext";
@@ -36,6 +37,48 @@ const DEFAULT_STATE: LoyaltyState = {
   totalPages: 1,
   filter: 'ALL',
 };
+
+// ─── Skeleton ────────────────────────────────────────────────────────────────
+
+function LoyaltySkeleton() {
+  return (
+    <>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-4 w-80" />
+        </div>
+        <Skeleton className="h-9 w-28 rounded-lg" />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        {[0, 1, 2].map((i) => <SkeletonCard key={i} />)}
+      </div>
+      <div className="card">
+        <div className="px-5 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <Skeleton className="h-5 w-44" />
+          <div className="flex gap-2">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-7 w-20 rounded-full" />)}
+          </div>
+        </div>
+        <div className="divide-y divide-gray-100">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="px-5 py-4 flex items-center gap-4">
+              <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <div className="text-right space-y-1">
+                <Skeleton className="h-4 w-20 ml-auto" />
+                <Skeleton className="h-3 w-24 ml-auto" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -88,7 +131,7 @@ export default function LoyaltyPage() {
     }
   };
 
-  if (state.loading && state.transactions.length === 0) return <Spinner />;
+  if (state.loading && state.transactions.length === 0) return <LoyaltySkeleton />;
 
   return (
     <>

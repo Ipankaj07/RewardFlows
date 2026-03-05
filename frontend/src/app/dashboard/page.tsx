@@ -9,7 +9,7 @@ import {
 } from '@/components/Charts';
 import CurrencyIcon from '@/components/CurrencyIcon';
 import PageHeader from '@/components/PageHeader';
-import { SkeletonPage } from '@/components/Skeleton';
+import { Skeleton } from '@/components/Skeleton';
 import { useAuth } from '@/context/AuthContext';
 import {
     commissionApi,
@@ -105,6 +105,153 @@ const DEFAULT_STATE: DashboardState = {
   recentPurchases: [],
 };
 
+// ─── Skeleton ────────────────────────────────────────────────────────────────
+
+function DashboardSkeleton() {
+  return (
+    <>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-56" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+      </div>
+
+      {/* Stats — 4 cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="card p-5 space-y-4">
+            <div className="flex items-start justify-between">
+              <Skeleton className="h-10 w-10 rounded-xl" />
+              <Skeleton className="h-6 w-14 rounded-full" />
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton className="h-7 w-28" />
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-36" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Charts row 1: bar chart (2-col) + donut (1-col) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div className="md:col-span-2 card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-44" />
+            </div>
+            <Skeleton className="h-6 w-14 rounded-full" />
+          </div>
+          <div className="flex items-end gap-2 h-32 mt-2">
+            {[65, 45, 80, 55, 90, 70, 50].map((h, i) => (
+              <Skeleton key={i} className="flex-1 rounded-t-md" style={{ height: `${h}%` }} />
+            ))}
+          </div>
+        </div>
+
+        <div className="card p-4">
+          <div className="space-y-1.5 mb-3">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+          <div className="flex items-center justify-center my-3">
+            <div className="relative h-24 w-24">
+              <Skeleton className="h-24 w-24 rounded-full" />
+              <div className="absolute inset-0 m-auto h-14 w-14 rounded-full bg-white" />
+            </div>
+          </div>
+          <div className="space-y-2 mt-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-3 w-3 rounded-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="h-3 w-8" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Charts row 2: revenue trend + recent purchases + goals */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div className="card p-4">
+          <div className="space-y-1.5 mb-3">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+          <Skeleton className="h-32 w-full rounded-lg" />
+        </div>
+
+        <div className="card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="h-4 w-4 rounded" />
+          </div>
+          <div className="space-y-3">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
+                <div className="space-y-1">
+                  <Skeleton className="h-3 w-32" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-3 w-16" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card p-4">
+          <div className="space-y-1.5 mb-4">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-36" />
+          </div>
+          <div className="space-y-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="flex justify-between">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="card p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-3 w-52" />
+          </div>
+          <Skeleton className="h-5 w-5 rounded" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-gray-200">
+              <Skeleton className="h-12 w-12 rounded-xl flex-shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
@@ -190,7 +337,7 @@ export default function DashboardPage() {
   }, [loadStats]);
 
   if (loading) {
-    return <SkeletonPage showStats={true} showTable={false} showSearch={false} statsCount={4} />;
+    return <DashboardSkeleton />;
   }
 
   // Use API data for charts, with fallback empty arrays
