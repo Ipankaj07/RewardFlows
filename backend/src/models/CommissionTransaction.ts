@@ -30,7 +30,6 @@ const CommissionTransactionSchema = new Schema<ICommissionTransaction>(
       type: Schema.Types.ObjectId,
       ref: 'Organization',
       required: true,
-      index: true,
     },
     consultantId: {
       type: Schema.Types.ObjectId,

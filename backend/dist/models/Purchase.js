@@ -73,7 +73,6 @@ const PurchaseSchema = new mongoose_1.Schema({
         type: mongoose_1.Schema.Types.ObjectId,
         ref: 'Organization',
         required: true,
-        index: true,
     },
     customerId: {
         type: mongoose_1.Schema.Types.ObjectId,
@@ -131,8 +130,6 @@ const PurchaseSchema = new mongoose_1.Schema({
     },
     idempotencyKey: {
         type: String,
-        unique: true,
-        sparse: true, // Allow null values
     },
 }, {
     timestamps: true,

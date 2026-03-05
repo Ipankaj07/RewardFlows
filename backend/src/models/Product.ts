@@ -20,7 +20,6 @@ const ProductSchema = new Schema<IProduct>(
       type: Schema.Types.ObjectId,
       ref: 'Organization',
       required: true,
-      index: true,
     },
     name: {
       type: String,

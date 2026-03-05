@@ -31,7 +31,6 @@ const LoyaltyTransactionSchema = new Schema<ILoyaltyTransaction>(
       type: Schema.Types.ObjectId,
       ref: 'Organization',
       required: true,
-      index: true,
     },
     customerId: {
       type: Schema.Types.ObjectId,

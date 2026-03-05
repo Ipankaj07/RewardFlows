@@ -77,7 +77,6 @@ const PurchaseSchema = new Schema<IPurchase>(
       type: Schema.Types.ObjectId,
       ref: 'Organization',
       required: true,
-      index: true,
     },
     customerId: {
       type: Schema.Types.ObjectId,
@@ -135,8 +134,6 @@ const PurchaseSchema = new Schema<IPurchase>(
     },
     idempotencyKey: {
       type: String,
-      unique: true,
-      sparse: true, // Allow null values
     },
   },
   {

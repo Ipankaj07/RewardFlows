@@ -26,7 +26,6 @@ const RedemptionCatalogSchema = new Schema<IRedemptionCatalog>(
       type: Schema.Types.ObjectId,
       ref: 'Organization',
       required: true,
-      index: true,
     },
     name: {
       type: String,

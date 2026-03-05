@@ -54,7 +54,6 @@ const SettingsSchema = new Schema<ISettings>(
       ref: 'Organization',
       required: true,
       unique: true,
-      index: true,
     },
     // Organization Details
     organizationName: {
@@ -188,9 +187,6 @@ const SettingsSchema = new Schema<ISettings>(
     timestamps: true,
   }
 );
-
-// Only one settings document per organization
-SettingsSchema.index({ orgId: 1 }, { unique: true });
 
 export default (mongoose.models.Settings as Model<ISettings>) ||
   mongoose.model<ISettings>('Settings', SettingsSchema);

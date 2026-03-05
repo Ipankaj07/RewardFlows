@@ -39,7 +39,6 @@ const ProductSchema = new mongoose_1.Schema({
         type: mongoose_1.Schema.Types.ObjectId,
         ref: 'Organization',
         required: true,
-        index: true,
     },
     name: {
         type: String,
