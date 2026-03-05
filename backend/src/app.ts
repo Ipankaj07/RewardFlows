@@ -18,11 +18,12 @@ export function createApp(): Express {
   app.use((req, res, next) => {
     const origin = req.headers.origin;
 
-    // Allow configured origins or localhost in development
+    // Allow configured origins, localhost in development, or any Vercel deployment
     if (origin) {
       const isAllowed =
         config.corsOrigins.includes(origin) ||
-        (config.env === 'development' && origin.startsWith('http://localhost:'));
+        (config.env === 'development' && origin.startsWith('http://localhost:')) ||
+        origin.endsWith('.vercel.app');
 
       if (isAllowed) {
         res.setHeader('Access-Control-Allow-Origin', origin);

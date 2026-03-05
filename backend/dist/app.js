@@ -20,10 +20,11 @@ function createApp() {
     // ─── CORS Middleware ─────────────────────────────────────────────────────────
     app.use((req, res, next) => {
         const origin = req.headers.origin;
-        // Allow configured origins or localhost in development
+        // Allow configured origins, localhost in development, or any Vercel deployment
         if (origin) {
             const isAllowed = config_1.config.corsOrigins.includes(origin) ||
-                (config_1.config.env === 'development' && origin.startsWith('http://localhost:'));
+                (config_1.config.env === 'development' && origin.startsWith('http://localhost:')) ||
+                origin.endsWith('.vercel.app');
             if (isAllowed) {
                 res.setHeader('Access-Control-Allow-Origin', origin);
             }
