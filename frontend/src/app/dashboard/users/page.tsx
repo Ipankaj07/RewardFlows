@@ -684,7 +684,7 @@ function EditUserModal({ user, open, onClose, onUpdated }: EditUserModalProps) {
           consultantLevel: form.consultantLevel as ConsultantLevel,
         }),
         isActive: form.isActive,
-      } as Partial<User>);
+      });
       toast.success("User updated successfully!");
       onUpdated();
     } catch (err: unknown) {

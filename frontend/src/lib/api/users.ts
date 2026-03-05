@@ -12,6 +12,10 @@ export interface UsersListParams extends PaginationParams {
   search?: string;
 }
 
+export interface UpdateUserPayload extends Partial<CreateUserPayload> {
+  isActive?: boolean;
+}
+
 export const usersApi = {
   /**
    * List users with optional filtering
@@ -34,7 +38,7 @@ export const usersApi = {
   /**
    * Update an existing user
    */
-  update: (id: string, payload: Partial<CreateUserPayload>) =>
+  update: (id: string, payload: UpdateUserPayload) =>
     http.put<UserResponse>(`/users/${id}`, payload),
 
   /**
