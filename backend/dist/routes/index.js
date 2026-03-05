@@ -8,6 +8,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
+const mongoose_1 = __importDefault(require("mongoose"));
 const auth_routes_1 = __importDefault(require("./auth.routes"));
 const commission_routes_1 = __importDefault(require("./commission.routes"));
 const dashboard_routes_1 = __importDefault(require("./dashboard.routes"));
@@ -20,12 +21,18 @@ const users_routes_1 = __importDefault(require("./users.routes"));
 const router = (0, express_1.Router)();
 // Health check
 router.get('/health', (_req, res) => {
+    const dbState = mongoose_1.default.connection.readyState;
+    const dbStatus = dbState === 1 ? 'connected' :
+        dbState === 2 ? 'connecting' :
+            dbState === 3 ? 'disconnecting' :
+                'disconnected';
     res.json({
         success: true,
         data: {
             status: 'ok',
             timestamp: new Date().toISOString(),
             version: process.env.npm_package_version || '1.0.0',
+            database: dbStatus,
         },
     });
 });

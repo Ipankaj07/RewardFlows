@@ -58,7 +58,6 @@ const OrganizationSchema = new mongoose_1.Schema({
     timestamps: true,
 });
 // Indexes
-OrganizationSchema.index({ domain: 1 }, { unique: true });
 OrganizationSchema.index({ isActive: 1 });
 exports.default = mongoose_1.default.models.Organization ||
     mongoose_1.default.model('Organization', OrganizationSchema);

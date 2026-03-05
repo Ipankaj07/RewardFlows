@@ -4,6 +4,7 @@
  */
 
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import authRoutes from './auth.routes';
 import commissionRoutes from './commission.routes';
 import dashboardRoutes from './dashboard.routes';
@@ -18,12 +19,20 @@ const router = Router();
 
 // Health check
 router.get('/health', (_req, res) => {
+  const dbState = mongoose.connection.readyState;
+  const dbStatus =
+    dbState === 1 ? 'connected' :
+    dbState === 2 ? 'connecting' :
+    dbState === 3 ? 'disconnecting' :
+    'disconnected';
+
   res.json({
     success: true,
     data: {
       status: 'ok',
       timestamp: new Date().toISOString(),
       version: process.env.npm_package_version || '1.0.0',
+      database: dbStatus,
     },
   });
 });

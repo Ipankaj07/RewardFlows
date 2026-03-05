@@ -37,7 +37,6 @@ const OrganizationSchema = new Schema<IOrganization>(
 );
 
 // Indexes
-OrganizationSchema.index({ domain: 1 }, { unique: true });
 OrganizationSchema.index({ isActive: 1 });
 
 export default (mongoose.models.Organization as Model<IOrganization>) ||
