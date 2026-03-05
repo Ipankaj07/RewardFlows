@@ -88,14 +88,21 @@ export function extractToken(
  */
 export function generateAuthCookie(token: string): string {
   const maxAge = 7 * 24 * 60 * 60; // 7 days in seconds
-  const secure = config.env === 'production' ? '; Secure' : '';
-  
-  return `rewardflow_token=${token}; Path=/; HttpOnly; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+
+  if (config.env === 'production') {
+    // SameSite=None + Secure required for cross-origin cookies (different Vercel domains)
+    return `rewardflow_token=${token}; Path=/; HttpOnly; Max-Age=${maxAge}; SameSite=None; Secure`;
+  }
+
+  return `rewardflow_token=${token}; Path=/; HttpOnly; Max-Age=${maxAge}; SameSite=Lax`;
 }
 
 /**
  * Generate cookie string to clear authentication
  */
 export function clearAuthCookie(): string {
+  if (config.env === 'production') {
+    return 'rewardflow_token=; Path=/; HttpOnly; Max-Age=0; SameSite=None; Secure';
+  }
   return 'rewardflow_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax';
 }

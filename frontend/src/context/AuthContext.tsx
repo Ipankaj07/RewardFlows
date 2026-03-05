@@ -53,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const authUser: AuthUser = data.user;
     setUser(authUser);
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(authUser));
+    localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const authUser: AuthUser = data.user;
     setUser(authUser);
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(authUser));
+    localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
   }, []);
 
   const logout = useCallback(async () => {
@@ -70,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     localStorage.removeItem(STORAGE_KEYS.USER);
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
   }, []);
 
   const hasRole = useCallback(

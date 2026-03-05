@@ -108,6 +108,7 @@ export const ROUTES = {
 
 export const STORAGE_KEYS = {
   USER: 'rf_user',
+  TOKEN: 'rf_token',
   THEME: 'rf_theme',
   SIDEBAR_COLLAPSED: 'rf_sidebar_collapsed',
 } as const;

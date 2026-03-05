@@ -39,7 +39,13 @@ function createApiClient(): AxiosInstance {
   // Request interceptor
   client.interceptors.request.use(
     (config) => {
-      // Add any auth headers or request modifications here
+      // Attach JWT token as Authorization header for cross-origin requests
+      const token = typeof window !== 'undefined'
+        ? localStorage.getItem('rf_token')
+        : null;
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
       return config;
     },
     (error) => Promise.reject(error)
