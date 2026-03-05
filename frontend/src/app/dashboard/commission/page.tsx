@@ -114,7 +114,7 @@ export default function CommissionPage() {
   useEffect(() => {
     if (!isAdmin) return;
     usersApi
-      .list({ role: "CONSULTANT", limit: 200 })
+      .list({ role: "CONSULTANT", limit: 100 })
       .then((data) => setConsultants(data.users ?? []))
       .catch(() => {/* silently ignore */});
   }, [isAdmin]);
