@@ -64,7 +64,7 @@ export default function LoginPage() {
               <span className="block text-brand-200">Made Simple</span>
             </h1>
             <p className="mt-6 text-brand-100 text-lg leading-relaxed">
-              Track sales, calculate commissions automatically, reward customers with loyalty points, and manage payouts — all in one powerful platform.
+              Track sales, calculate commissions automatically, reward customers with loyalty points, and manage payouts - all in one powerful platform.
             </p>
 
             {/* Feature highlights */}
