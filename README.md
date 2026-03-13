@@ -1,4 +1,4 @@
-# RewardFlow - Commission & Loyalty Management System
+# RewardFlows - Commission & Loyalty Management System
 
 A production-ready, multi-tenant SaaS platform for managing commissions and loyalty programs built with Next.js, Express.js, and MongoDB.
 
@@ -6,7 +6,7 @@ A production-ready, multi-tenant SaaS platform for managing commissions and loya
 
 ## 🎯 Overview
 
-**RewardFlow** enables organizations to:
+**RewardFlows** enables organizations to:
 - Track sales and purchases with invoice generation
 - Calculate commissions automatically with multi-level hierarchy
 - Reward customers with loyalty points
@@ -72,35 +72,35 @@ A production-ready, multi-tenant SaaS platform for managing commissions and loya
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        FRONTEND (Next.js 14+)                    │
+│                        FRONTEND (Next.js 14+)                   │
 │  ┌─────────────────────────────────────────────────────────┐    │
-│  │  • App Router with TypeScript                            │    │
-│  │  • Tailwind CSS for styling                              │    │
-│  │  • React Context for state management                    │    │
-│  │  • Recharts for data visualization                       │    │
-│  │  • Mobile-responsive design                              │    │
+│  │  • App Router with TypeScript                           │    │
+│  │  • Tailwind CSS for styling                             │    │
+│  │  • React Context for state management                   │    │
+│  │  • Recharts for data visualization                      │    │
+│  │  • Mobile-responsive design                             │    │
 │  └─────────────────────────────────────────────────────────┘    │
 └────────────────────────────┬────────────────────────────────────┘
                              │ HTTP/REST API
                              ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│                      BACKEND (Express.js)                        │
+│                      BACKEND (Express.js)                       │
 │  ┌─────────────────────────────────────────────────────────┐    │
-│  │  • TypeScript with strict type checking                  │    │
-│  │  • Express middleware (auth, validation, error handling) │    │
-│  │  • JWT authentication with httpOnly cookies              │    │
-│  │  • Zod schema validation                                 │    │
-│  │  • Role-based access control                             │    │
+│  │  • TypeScript with strict type checking                 │    │
+│  │  • Express middleware (auth, validation, error handling)│    │
+│  │  • JWT authentication with httpOnly cookies             │    │
+│  │  • Zod schema validation                                │    │
+│  │  • Role-based access control                            │    │
 │  └─────────────────────────────────────────────────────────┘    │
 └────────────────────────────┬────────────────────────────────────┘
                              │ Mongoose ODM
                              ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│                      DATABASE (MongoDB)                          │
+│                      DATABASE (MongoDB)                         │
 │  ┌─────────────────────────────────────────────────────────┐    │
-│  │  • Multi-tenant data isolation                           │    │
-│  │  • Compound indexes for performance                      │    │
-│  │  • Ledger-based transaction tracking                     │    │
+│  │  • Multi-tenant data isolation                          │    │
+│  │  • Compound indexes for performance                     │    │
+│  │  • Ledger-based transaction tracking                    │    │
 │  └─────────────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -112,7 +112,7 @@ A production-ready, multi-tenant SaaS platform for managing commissions and loya
 ## 📁 Project Structure
 
 ```
-RewardFlow/
+RewardFlows/
 ├── backend/                        # Backend API (Express.js + TypeScript)
 │   ├── src/
 │   │   ├── config/                # Database configuration
@@ -213,8 +213,8 @@ RewardFlow/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-repo/rewardflow.git
-   cd rewardflow
+   git clone https://github.com/your-repo/RewardFlows.git
+   cd RewardFlows
    ```
 
 2. **Install Backend Dependencies**
@@ -234,7 +234,7 @@ RewardFlow/
    Backend (`backend/.env`):
    ```env
    PORT=5000
-   MONGODB_URI=mongodb://localhost:27017/rewardflow
+   MONGODB_URI=mongodb://localhost:27017/RewardFlows
    JWT_SECRET=your-super-secret-jwt-key
    NODE_ENV=development
    FRONTEND_URL=http://localhost:3000
@@ -267,7 +267,7 @@ RewardFlow/
 
 ## 📱 Authentication
 
-RewardFlow uses a **mobile-first authentication** approach:
+RewardFlows uses a **mobile-first authentication** approach:
 
 - **Mobile Number**: Primary identifier (required)
 - **Email**: Optional secondary contact
@@ -289,7 +289,7 @@ Users can log in using either:
 
 ## 💱 Multi-Currency Support
 
-RewardFlow supports multiple currencies with dynamic symbol display:
+RewardFlows supports multiple currencies with dynamic symbol display:
 
 | Currency | Code | Symbol | Locale |
 |----------|------|--------|--------|
@@ -432,6 +432,6 @@ MIT License - See LICENSE file for details.
 
 ---
 
-## 📞 Support
+## Support
 
 For support, please open an issue in the GitHub repository.
